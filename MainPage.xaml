@@ -1,0 +1,318 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:FlipTap.ViewModels"
+             x:Class="FlipTap.MainPage"
+             x:DataType="viewmodels:MainViewModel"
+             BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="24">
+        
+        <!-- Header com Toggle de Tema -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+            <!-- Ícone do App -->
+            <Border WidthRequest="40" 
+                    HeightRequest="40"
+                    StrokeShape="RoundRectangle 20"
+                    StrokeThickness="2"
+                    Stroke="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource Secondary}, Dark={StaticResource Gray600}}"
+                    Margin="0,0,8,0">
+                <Label Text="F"
+                       FontSize="20"
+                       FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center"/>
+            </Border>
+            
+            <Label Grid.Column="1"
+                   Text="FlipTap"
+                   FontSize="28"
+                   FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                   VerticalOptions="Center"
+                   SemanticProperties.HeadingLevel="Level1"
+                   SemanticProperties.Description="FlipTap, sorteador de cara ou coroa"/>
+            
+            <!-- Botão Toggle Tema - apenas texto -->
+            <Border Grid.Column="2"
+                    StrokeShape="RoundRectangle 22"
+                    StrokeThickness="2"
+                    Stroke="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}"
+                    Padding="16,8"
+                    HeightRequest="44"
+                    SemanticProperties.Description="{Binding ThemeText}"
+                    SemanticProperties.Hint="Toque para alternar entre modo claro e escuro">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ToggleThemeCommand}"/>
+                </Border.GestureRecognizers>
+                <Label Text="{Binding ThemeText}"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center"
+                       HorizontalOptions="Center"
+                       TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"/>
+            </Border>
+        </Grid>
+
+        <!-- Área Principal - Moeda e Resultado -->
+        <VerticalStackLayout Grid.Row="1" 
+                             VerticalOptions="Center" 
+                             HorizontalOptions="Center"
+                             Spacing="32">
+
+            <!-- Moeda Interativa com Animação -->
+            <Border x:Name="CoinBorder"
+                    WidthRequest="200"
+                    HeightRequest="200"
+                    StrokeShape="RoundRectangle 100"
+                    StrokeThickness="8"
+                    Stroke="{AppThemeBinding Light={StaticResource CoinBorderLight}, Dark={StaticResource CoinBorderDark}}"
+                    BackgroundColor="{Binding CoinBackgroundColor}"
+                    Shadow="{OnPlatform Default={Shadow Brush={StaticResource Primary}, Offset='0,8', Radius=24, Opacity=0.25}}"
+                    SemanticProperties.Description="Moeda para sorteio. Toque para sortear."
+                    SemanticProperties.Hint="Toque duas vezes para realizar o sorteio de cara ou coroa">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding FlipCoinCommand}"/>
+                </Border.GestureRecognizers>
+                
+                <Grid>
+                    <!-- Texto da Moeda (C = Cara, K = Coroa, ? = Inicial) -->
+                    <Label x:Name="CoinLabel"
+                           Text="{Binding CoinDisplayText}"
+                           FontSize="100"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           TextColor="{Binding ResultColor}"/>
+                </Grid>
+            </Border>
+
+            <!-- Texto do Resultado -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{Binding ResultText}"
+                       FontSize="36"
+                       FontAttributes="Bold"
+                       HorizontalOptions="Center"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
+                       SemanticProperties.HeadingLevel="Level2"/>
+                
+                <Label Text="Toque na moeda ou no botão"
+                       FontSize="14"
+                       HorizontalOptions="Center"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}"
+                       IsVisible="{Binding HasResult, Converter={StaticResource InvertedBoolConverter}}"/>
+            </VerticalStackLayout>
+
+            <!-- Estatísticas -->
+            <Frame BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}"
+                   BorderColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}"
+                   CornerRadius="16"
+                   Padding="24,16"
+                   HasShadow="False"
+                   IsVisible="{Binding HasResult}">
+                <HorizontalStackLayout Spacing="32" HorizontalOptions="Center">
+                    <!-- Caras -->
+                    <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                        <Border WidthRequest="36" 
+                                HeightRequest="36"
+                                StrokeShape="RoundRectangle 18"
+                                StrokeThickness="2"
+                                Stroke="{AppThemeBinding Light={StaticResource CoinFaceLight}, Dark={StaticResource CoinFaceDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource Secondary}, Dark={StaticResource Gray600}}">
+                            <Label Text="{Binding HeadsDisplayText}"
+                                   FontSize="18"
+                                   FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource CoinFaceLight}, Dark={StaticResource CoinFaceDark}}"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center"/>
+                        </Border>
+                        <Label Text="{Binding HeadsCount}"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               HorizontalOptions="Center"
+                               TextColor="{AppThemeBinding Light={StaticResource CoinFaceLight}, Dark={StaticResource CoinFaceDark}}"
+                               SemanticProperties.Description="{Binding HeadsCount, StringFormat='Caras: {0}'}"/>
+                        <Label Text="Caras"
+                               FontSize="12"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}"
+                               HorizontalOptions="Center"/>
+                    </VerticalStackLayout>
+
+                    <!-- Divisor -->
+                    <BoxView WidthRequest="1"
+                             HeightRequest="60"
+                             Color="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}"/>
+
+                    <!-- Coroas -->
+                    <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                        <Border WidthRequest="36" 
+                                HeightRequest="36"
+                                StrokeShape="RoundRectangle 18"
+                                StrokeThickness="2"
+                                Stroke="{AppThemeBinding Light={StaticResource CoinTailLight}, Dark={StaticResource CoinTailDark}}"
+                                BackgroundColor="{AppThemeBinding Light=#FEF3C7, Dark={StaticResource Gray600}}">
+                            <Label Text="{Binding TailsDisplayText}"
+                                   FontSize="18"
+                                   FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource CoinTailLight}, Dark={StaticResource CoinTailDark}}"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center"/>
+                        </Border>
+                        <Label Text="{Binding TailsCount}"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               HorizontalOptions="Center"
+                               TextColor="{AppThemeBinding Light={StaticResource CoinTailLight}, Dark={StaticResource CoinTailDark}}"
+                               SemanticProperties.Description="{Binding TailsCount, StringFormat='Coroas: {0}'}"/>
+                        <Label Text="Coroas"
+                               FontSize="12"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}"
+                               HorizontalOptions="Center"/>
+                    </VerticalStackLayout>
+
+                    <!-- Divisor -->
+                    <BoxView WidthRequest="1"
+                             HeightRequest="60"
+                             Color="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}"/>
+
+                    <!-- Total -->
+                    <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                        <Border WidthRequest="36" 
+                                HeightRequest="36"
+                                StrokeShape="RoundRectangle 18"
+                                StrokeThickness="2"
+                                Stroke="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray400}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray600}}">
+                            <Label Text="#"
+                                   FontSize="18"
+                                   FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center"/>
+                        </Border>
+                        <Label Text="{Binding TotalFlips}"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               HorizontalOptions="Center"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}"
+                               SemanticProperties.Description="{Binding TotalFlips, StringFormat='Total de sorteios: {0}'}"/>
+                        <Label Text="Total"
+                               FontSize="12"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}"
+                               HorizontalOptions="Center"/>
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+            </Frame>
+        </VerticalStackLayout>
+
+        <!-- Botões de Ação com Ícone + Texto -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,*,*" ColumnSpacing="12" Margin="0,16,0,0">
+            
+            <!-- Botão Sortear (inicial) -->
+            <Border Grid.Column="0"
+                    Grid.ColumnSpan="3"
+                    StrokeShape="RoundRectangle 28"
+                    StrokeThickness="0"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                    HeightRequest="56"
+                    IsVisible="{Binding HasResult, Converter={StaticResource InvertedBoolConverter}}"
+                    SemanticProperties.Description="Sortear cara ou coroa"
+                    SemanticProperties.Hint="Toque duas vezes para realizar o sorteio">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding FlipCoinCommand}"/>
+                </Border.GestureRecognizers>
+                <HorizontalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="8">
+                    <Label Text="SORTEAR" 
+                           FontSize="18" 
+                           FontAttributes="Bold"
+                           VerticalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource PrimaryDarkText}}"/>
+                </HorizontalStackLayout>
+            </Border>
+            
+            <!-- Botão Sortear Novamente -->
+            <Border Grid.Column="0"
+                    StrokeShape="RoundRectangle 16"
+                    StrokeThickness="0"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                    HeightRequest="56"
+                    IsVisible="{Binding HasResult}"
+                    SemanticProperties.Description="Sortear novamente"
+                    SemanticProperties.Hint="Toque duas vezes para um novo sorteio">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding FlipCoinCommand}"/>
+                </Border.GestureRecognizers>
+                <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="2">
+                    <Label Text="↻" 
+                           FontSize="22" 
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource PrimaryDarkText}}"/>
+                    <Label Text="Novo" 
+                           FontSize="10" 
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource PrimaryDarkText}}"/>
+                </VerticalStackLayout>
+            </Border>
+            
+            <!-- Botão Compartilhar -->
+            <Border Grid.Column="1"
+                    StrokeShape="RoundRectangle 16"
+                    StrokeThickness="0"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource Success}, Dark={StaticResource SuccessDark}}"
+                    HeightRequest="56"
+                    IsVisible="{Binding HasResult}"
+                    SemanticProperties.Description="Compartilhar resultado"
+                    SemanticProperties.Hint="Toque duas vezes para compartilhar o resultado do sorteio">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ShareResultCommand}"/>
+                </Border.GestureRecognizers>
+                <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="2">
+                    <Label Text="↗" 
+                           FontSize="22" 
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           TextColor="{StaticResource White}"/>
+                    <Label Text="Enviar" 
+                           FontSize="10" 
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           TextColor="{StaticResource White}"/>
+                </VerticalStackLayout>
+            </Border>
+            
+            <!-- Botão Zerar -->
+            <Border Grid.Column="2"
+                    StrokeShape="RoundRectangle 16"
+                    StrokeThickness="0"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}"
+                    HeightRequest="56"
+                    IsVisible="{Binding HasResult}"
+                    SemanticProperties.Description="Zerar histórico"
+                    SemanticProperties.Hint="Toque duas vezes para apagar o histórico de sorteios">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ResetHistoryCommand}"/>
+                </Border.GestureRecognizers>
+                <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="2">
+                    <Label Text="✕" 
+                           FontSize="22" 
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray200}}"/>
+                    <Label Text="Zerar" 
+                           FontSize="10" 
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray200}}"/>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+    </Grid>
+
+</ContentPage>
